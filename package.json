@@ -1,0 +1,19 @@
+{
+  "name": "leash-aevum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Leash: spend controls for AI agents that pay in tUSD8 on QDay Aevum Testnet",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "deploy:chain": "node scripts/deploy.mjs",
+    "test:contracts": "forge test -vv"
+  },
+  "dependencies": {
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

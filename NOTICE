@@ -1,0 +1,8 @@
+Leash — Copyright (c) 2026 Pixelcraft. MIT License.
+
+Third-party components (used unmodified, under their own licenses):
+- OpenZeppelin Contracts v5.1.0 (lib/openzeppelin-contracts) — MIT License
+  IERC20, SafeERC20, EIP712, ECDSA, ReentrancyGuard
+- forge-std (lib/forge-std) — MIT OR Apache-2.0 (test utilities only)
+- viem 2.x — MIT License (web app, Netlify Functions, scripts)
+- esbuild — MIT License (build tool)
