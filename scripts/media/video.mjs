@@ -1,0 +1,33 @@
+import puppeteer from 'puppeteer-core';
+const url = process.argv[2], out = process.argv[3];
+const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1280, height: 800 });
+await p.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
+await new Promise((r) => setTimeout(r, 2500));
+const cap = (t) => p.evaluate((t) => {
+  let el = document.getElementById('__cap');
+  if (!el) { el = document.createElement('div'); el.id = '__cap'; el.style.cssText = 'position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:99;background:rgba(10,14,20,.94);border:1px solid #37e2a5;color:#e8edf5;font:600 19px Inter,system-ui,sans-serif;padding:12px 20px;border-radius:12px;max-width:1000px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)'; document.body.appendChild(el); }
+  el.textContent = t; el.style.display = t ? 'block' : 'none';
+}, t);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const done = () => p.waitForFunction(() => !document.querySelector('#chat .spin'), { timeout: 90000 });
+const rec = await p.screencast({ path: out });
+await cap('Leash: AI agents pay invoices in tUSD8 on QDay Aevum, and the rules live on-chain'); await wait(4500);
+await p.evaluate(() => document.querySelector('.grid2').scrollIntoView({ behavior: 'smooth' })); await wait(1500);
+await cap('The demo agent holds a session key with caps, an expiry and confirmed payees'); await wait(4000);
+const chips = await p.$$('#chips .chip');
+await cap('1 · A normal invoice: the agent drafts it with AI, signs it, and the relayer settles it'); await chips[0].click(); await done(); await wait(3500);
+await cap('2 · Over the per-payment cap: not refused, parked for the owner to approve'); await chips[1].click(); await done(); await wait(3500);
+await cap('The owner approves it on-chain from the approval queue'); await wait(1500);
+const ap = await p.$('#queue button[data-a="approve"]'); if (ap) { await ap.click(); await p.waitForFunction(() => !document.querySelector('#queue .spin'), { timeout: 90000 }); } await wait(3000);
+await cap('3 · Prompt injection: the model drafts it, and the contract refuses it (payee not allowlisted)'); await chips[3].click(); await done(); await wait(4000);
+await cap('4 · Paying the same invoice twice: refused on-chain'); await chips[4].click(); await done(); await wait(3500);
+await cap('5 · Unconfirmed payee: refused. Confirmation of Payee pins the payee name the owner checked'); await chips[2].click(); await done(); await wait(3500);
+await cap('Every step is an on-chain event with an explorer link'); await p.evaluate(() => document.querySelector('.feed-card').scrollIntoView({ behavior: 'smooth' })); await wait(4500);
+await cap('Seven checks on every payment'); await p.evaluate(() => { document.querySelector('[data-tab="how"]').click(); window.scrollTo({ top: 0 }); }); await wait(1000); await p.evaluate(() => document.getElementById('tab-how').scrollIntoView({ behavior: 'smooth' })); await wait(5000);
+await cap('Bring your own wallet: ceiling, session key, payee check, agent, approvals, kill switch'); await p.evaluate(() => { document.querySelector('[data-tab="mine"]').click(); }); await wait(1000); await p.evaluate(() => document.getElementById('tab-mine').scrollIntoView({ behavior: 'smooth' })); await wait(5000);
+await cap('Leash by Pixelcraft · leash-aevum.netlify.app · github.com/pixelcraftslab/leash-aevum'); await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' })); await wait(4000);
+await rec.stop();
+await b.close();
+console.log('saved', out);
